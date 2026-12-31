@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Hillview Homes</string>
+    <color name="forest">#04371B</color>
+    <style name="Theme.Hillview" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Hillview.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/forest</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Hillview</item>
+    </style>
+</resources>
