@@ -8,3 +8,4 @@ local.properties
 .DS_Store
 *.apk
 signing/
+app/google-services.json

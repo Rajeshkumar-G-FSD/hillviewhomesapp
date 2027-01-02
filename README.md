@@ -1,6 +1,6 @@
 # Hillview Homes: booking app for Android
 
-Shows and manages the same bookings as the Hillview Homes website and its `/admin` page (Firebase project `hillviewhomes-25e7b`).
+Shows and manages the same bookings as the Hillview Homes website and its `/admin` page (Firebase project `hillviewhomes-30e38`).
 
 ## Access
 
@@ -10,7 +10,7 @@ Sign in with the website's admin username and password. To add another admin, cr
 
 ## Build
 
-Needs JDK 21 and the Android SDK.
+Needs JDK 21 and the Android SDK. Download `google-services.json` from the Firebase console (Project settings > Your apps) into `app/`. It is kept out of git.
 
     export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
     ./gradlew testDebugUnitTest assembleRelease

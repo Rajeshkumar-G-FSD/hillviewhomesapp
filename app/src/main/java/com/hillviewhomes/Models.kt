@@ -98,3 +98,7 @@ fun Booking.whatsAppText(): String {
     return "Hello $guestName,\n\n$opening\n\n${if (rooms.size == 1) "Room" else "Rooms"}: ${roomText.replace("\n", "; ")}\nCheck-in: ${checkIn.full()}\n" +
         "Check-out: ${checkOut.full()} (${nightsText(nights)})\n\nHillview Homes"
 }
+
+/** Same as the website: the username "admin" means admin@<project>.firebaseapp.com. */
+fun loginEmail(name: String, domain: String): String =
+    name.trim().lowercase().let { if ('@' in it) it else it + domain }

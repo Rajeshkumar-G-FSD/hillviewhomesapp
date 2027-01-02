@@ -2,6 +2,7 @@ package com.hillviewhomes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthException
@@ -39,13 +40,10 @@ data class UiState(
     fun on(roomId: String, day: LocalDate) = bookings.find { roomId in it.rooms && it.covers(day) }
 }
 
-// Same as the website: the username "admin" means admin@<this domain>.
-private const val USER_DOMAIN = "@hillviewhomes-25e7b.firebaseapp.com"
-private fun toEmail(name: String) = name.trim().lowercase().let { if ('@' in it) it else it + USER_DOMAIN }
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel : ViewModel() {
     private val repo = Repository()
+    private val userDomain = "@${FirebaseApp.getInstance().options.projectId}.firebaseapp.com"
     private val retry = MutableStateFlow(0)
 
     val today = MutableStateFlow(LocalDate.now())
@@ -61,7 +59,7 @@ class MainViewModel : ViewModel() {
 
     private fun data(email: String): Flow<UiState> =
         combine(repo.blocks(), repo.bookings(LocalDate.now().minusYears(1))) { blocks, bookings ->
-            UiState(true, email.removeSuffix(USER_DOMAIN), false, null, (blocks + bookings).sortedBy { it.checkIn })
+            UiState(true, email.removeSuffix(userDomain), false, null, (blocks + bookings).sortedBy { it.checkIn })
         }.onStart { emit(UiState(authKnown = true, email = email)) }
             .catch { emit(UiState(true, email, false, explain(it))) }
 
@@ -75,7 +73,7 @@ class MainViewModel : ViewModel() {
     fun open(b: Booking, day: LocalDate? = null) { detail.value = Detail(b, day) }
 
     fun signIn(username: String, password: String) = run(null) {
-        repo.auth.signInWithEmailAndPassword(toEmail(username), password).await(); null
+        repo.auth.signInWithEmailAndPassword(loginEmail(username, userDomain), password).await(); null
     }
 
     fun signOut() { draft.value = null; detail.value = null; repo.auth.signOut() }
@@ -110,7 +108,9 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    private fun explain(e: Throwable): String = when (e) {
+    private fun explain(e: Throwable): String = if ("Permission denied on the service" in e.message.orEmpty())
+        "Google has blocked this app's Firebase project. The owner should check the Firebase console."
+    else when (e) {
         is TimeoutCancellationException ->
             "No reply from the server. Check your connection, then check the calendar before trying again."
         is FirebaseNetworkException -> "No internet connection. Connect and try again."

@@ -44,4 +44,9 @@ class ModelsTest {
         val out = joinBlocks(listOf("a" to d.plusDays(1), "a" to d, "a" to d.plusDays(3), "b" to d))
         assertEquals(listOf(2L, 1L, 1L), out.map { it.nights })
     }
+
+    @Test fun usernamesBecomeEmails() {
+        assertEquals("admin@p.firebaseapp.com", loginEmail(" Admin ", "@p.firebaseapp.com"))
+        assertEquals("a@gmail.com", loginEmail("A@gmail.com", "@p.firebaseapp.com"))
+    }
 }
